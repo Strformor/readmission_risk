@@ -1,0 +1,33 @@
+# Data + storage
+pandas
+numpy
+duckdb
+
+# Modeling
+scikit-learn
+xgboost
+imbalanced-learn
+shap
+
+# Experiment tracking
+mlflow
+
+# Serving
+fastapi
+uvicorn[standard]
+pydantic
+
+# Agent
+langgraph
+langchain
+langchain-anthropic
+langchain-openai
+
+# Monitoring
+evidently
+
+# Notebook / dev
+jupyter
+matplotlib
+seaborn
+pytest
