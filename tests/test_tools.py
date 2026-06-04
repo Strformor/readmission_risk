@@ -30,3 +30,14 @@ def test_get_patient_context_is_deterministic():
     a = tools.get_patient_context.invoke({"patient_id": PID})
     b = tools.get_patient_context.invoke({"patient_id": PID})
     assert a == b  # deterministic per patient -> demos repeat
+
+
+def test_notify_recipient_logs_fhir_communication():
+    res = tools.notify_recipient.invoke(
+        {"patient_id": PID, "recipient_role": "case_manager",
+         "recipient_contact": "casemgmt@hospital.example",
+         "subject": "Action required", "body": "Please coordinate care."})
+    assert res["fhir"]["resourceType"] == "Communication"
+    assert res["fhir"]["recipient"][0]["telecom"][0]["value"] == "casemgmt@hospital.example"
+    logged = store.get_actions(PID)
+    assert logged[-1]["action_type"] == "notify_recipient"

@@ -111,6 +111,42 @@ def order_education_material(patient_id: str, topic: str, reason: str) -> dict:
             "fhir": resource}
 
 
+@tool
+def notify_recipient(patient_id: str, recipient_role: str, recipient_contact: str,
+                     subject: str, body: str) -> dict:
+    """Alert a clinical recipient (e.g. 'case_manager', 'pharmacist') by email
+    that an action has been assigned to them for a patient. Use after a care
+    plan is approved so the responsible human knows to act. Mocked (no real mail
+    server) but FHIR-shaped and logged to the audit trail."""
+    resource = {
+        "resourceType": "Communication",
+        "status": "completed",
+        "category": [{"text": "notification"}],
+        "medium": [{"text": "email"}],
+        "about": [{"reference": f"Patient/{patient_id}"}],
+        "recipient": [{"display": recipient_role,
+                       "telecom": [{"system": "email", "value": recipient_contact}]}],
+        "payload": [{"contentString": subject}, {"contentString": body}],
+        "sent": _now(),
+    }
+    aid = store.log_action(patient_id, "notify_recipient", resource,
+                           specialist=recipient_role)
+    return {"action_id": aid,
+            "summary": f"Emailed {recipient_role} <{recipient_contact}>: {subject}",
+            "fhir": resource}
+
+
+# Which recipient each specialist's actions are handed off to, and where to
+# reach them. Mocked contacts; a real deployment would resolve these from a
+# provider directory. The notification feature uses this to address its emails.
+SPECIALIST_RECIPIENT = {
+    "medication": ("pharmacist", "pharmacy@hospital.example"),
+    "scheduling": ("scheduling_coordinator", "scheduling@hospital.example"),
+    "education": ("patient_educator", "education@hospital.example"),
+    "care_management": ("case_manager", "casemgmt@hospital.example"),
+}
+
+
 # Grouped by the specialist that owns them.
 TOOLS_BY_SPECIALIST = {
     "medication": [get_patient_context, send_reminder, schedule_followup],
@@ -120,5 +156,5 @@ TOOLS_BY_SPECIALIST = {
 }
 
 ALL_TOOLS = [get_patient_context, schedule_followup, send_reminder,
-             assign_care_manager, order_education_material]
+             assign_care_manager, order_education_material, notify_recipient]
 TOOLS_BY_NAME = {t.name: t for t in ALL_TOOLS}

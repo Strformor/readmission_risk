@@ -1,13 +1,17 @@
 # Data + storage
-pandas
-numpy
+# NOTE: pandas/numpy/scipy/scikit-learn/xgboost/shap are PINNED to the versions
+# that produced the committed data/model.joblib -- joblib unpickling is
+# version-sensitive, so a fresh image must install the same majors to load it.
+pandas==2.3.3
+numpy==2.0.2
+scipy==1.13.1
 duckdb
 
 # Modeling
-scikit-learn
-xgboost
+scikit-learn==1.6.1
+xgboost==2.1.4
 imbalanced-learn
-shap
+shap==0.49.1
 
 # Experiment tracking
 mlflow
@@ -16,6 +20,13 @@ mlflow
 fastapi
 uvicorn[standard]
 pydantic
+slowapi          # per-IP rate limiting on the expensive endpoints
+
+# Durable state (Supabase Postgres) -- optional, env-gated by DATABASE_URL.
+# Falls back to in-process MemorySaver + SQLite when unset (local/tests).
+langgraph-checkpoint-postgres
+psycopg[binary]
+psycopg-pool
 
 # Agent
 langgraph

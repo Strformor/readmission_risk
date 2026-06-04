@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.pytest_cache/
+.playwright-mcp/
+node_modules/
+frontend/node_modules/
+frontend/dist/
+mlruns/
+mlartifacts/
+data/*.csv
+data/*.zip
+data/*.sqlite
+notebooks/
+*.md
+
+# Never bake secrets or local audit data into the image (defense-in-depth:
+# the Dockerfile doesn't COPY these, but keep them out of the build context).
+.env
+.env.*

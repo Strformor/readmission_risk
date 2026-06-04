@@ -1,0 +1,37 @@
+# Render blueprint: the FastAPI scoring + multi-agent care-coordination backend.
+# Frontend is deployed separately on Vercel (see frontend/vercel.json) and points
+# at this service via VITE_API_BASE.
+#
+# Deploy: push to GitHub, then in Render -> New -> Blueprint, pick this repo.
+# Set the secret env vars below in the dashboard (DATABASE_URL; KIMI_API_KEY if
+# you later flip to the live brain).
+services:
+  - type: web
+    name: recase-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      # Boot in the deterministic offline brain (no key, no cost). Flip to the
+      # live Kimi brain by setting this to 0 and adding KIMI_API_KEY below.
+      - key: AGENT_FORCE_OFFLINE
+        value: "1"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      # Per-IP rate limit on the expensive endpoints (/score, /coordinate*).
+      # Protects compute always and your Kimi token spend when live. Tune freely.
+      - key: RATE_LIMIT
+        value: "120/minute"
+      # Lock CORS to your Vercel domain once known (defaults to "*").
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # Supabase Session-pooler connection string. Set in the dashboard (secret).
+      # When present, the LangGraph checkpointer + the FHIR audit log use Postgres
+      # so pause/resume and the action trail survive restarts. Leave unset to run
+      # purely in-process (MemorySaver + SQLite).
+      - key: DATABASE_URL
+        sync: false
+      # Optional: live Kimi brain. Leave unset for the offline default.
+      - key: KIMI_API_KEY
+        sync: false
